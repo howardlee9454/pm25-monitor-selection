@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env
+.env.*
+/runs/
+/aqs_data/
+/aqs_results/
+/data/airnow_cache/
+*.zip
+*.partial
