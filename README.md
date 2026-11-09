@@ -9,6 +9,11 @@ The standalone alert prototype is on `research/standalone-alerts`. See
 [ALERTS.md](ALERTS.md) for its selected-only rule, joint-versus-sequential
 optimization, blocked validation, outage evaluation, and reproduction commands.
 The pilot code and saved results below are preserved.
+The extension finds no joint-selection gain at three monitors and mixed blocked
+validation at four. Its previously inspected 2025 evaluation improves timely
+detection from 63.5% to 65.8% at four monitors, within a 1% false-hour budget;
+exact optimization still takes only seconds. Full results and limitations are
+in [ALERTS.md](ALERTS.md#measured-results-november-9-2026).
 
 ## Reproduce the pilot
 

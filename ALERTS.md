@@ -30,6 +30,61 @@ Outputs require a new directory, preventing accidental replacement of a prior
 experiment. `--budgets 3 4` and `--false-alert-budget 0.01` are the defaults.
 Budgets of at least two are supported; three is primary and four is sensitivity.
 
+## Measured results, November 9, 2026
+
+The baseline was reproduced before implementation: every CSV in both pilot runs
+matched its checked-in snapshot, and summaries matched apart from runtime.
+The standalone protocol was frozen at commit `99a3dd2` before scoring 2025.
+The retrospective run used Python 3.12.10, NumPy 2.3.5, and pandas 2.2.3;
+its source and input hashes are in `runs/alerts_retrospective/provenance.json`.
+Fifteen behavioral, search, and bundled-data tests passed.
+
+Blocked-validation weighted timely detection was:
+
+| Evaluation block | k=3 pooled then tune | k=3 joint | k=4 pooled then tune | k=4 joint |
+| --- | ---: | ---: | ---: | ---: |
+| July–December 2023 | 65.2% | 65.2% | 78.3% | 78.3% |
+| January–June 2024 | 58.9% | 58.9% | 79.5% | 75.3% |
+| July–December 2024 | 73.0% | 73.0% | 77.3% | 82.7% |
+
+Joint selection has no measured advantage at the primary three-monitor budget.
+At four monitors its development gain changes sign: −4.1 and +5.4 percentage
+points in the latter two folds. No claim of consistent generalization follows.
+
+The **previously inspected** 2025 retrospective period contains 102 reference
+episodes. All methods use those same labels and 8,223 evaluable negative hours.
+False rate below means false-alert *hours*, not a rate of distinct alerts.
+
+| Budget | Method | Weighted timely detection | False rate | Worst single-outage detection | Maximum outage false rate |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 3 | Pooled then tune | 59.4% | 0.67% | 24.3% | 0.79% |
+| 3 | Robust then tune | 57.3% | 0.83% | 21.6% | 0.98% |
+| 3 | Joint | 59.4% | 0.67% | 24.3% | 0.79% |
+| 4 | Pooled then tune | 63.5% | 0.69% | 30.9% | 0.67% |
+| 4 | Robust then tune | 63.5% | 0.63% | 25.1% | 0.64% |
+| 4 | Joint | 65.8% | 0.84% | 31.5% | 0.83% |
+
+The three-monitor joint and pooled policies are identical: Liberty, Beaver
+Falls, and Charleroi, each at its fitting 95th percentile, with a 2 µg/m³ excess.
+The four-monitor joint policy adds Florence, again at its 95th percentile and
+with a 2 µg/m³ excess. The pooled four-monitor baseline instead adds
+Lawrenceville and assigns it the 97.5th percentile. Joint four-monitor timely
+detection gains 2.3 percentage points while false hours increase from 57 to 69;
+the worst-outage detection gain is 0.6 points. No nominal or outage evaluation
+in this run violates the 1% false-hour budget. That empirical result does not
+guarantee future feasibility, since only fitting periods are constrained.
+
+The exact final joint searches took 4.48 seconds at k=3 and 5.10 seconds at k=4,
+including candidate-mask construction. They visited 4,995 and 12,295 nodes,
+respectively, reaching 382 and 787 feasible leaves. The possible threshold
+configuration counts were 17,500 and 87,500. Tuning the pooled fixed sets took
+0.12 and 0.14 seconds. Although the objective now couples selection and alert
+thresholds, this seven-site instance remains easy to solve. These results do
+**not** establish that a sophisticated optimization method is necessary for
+the capstone; that concern remains unresolved. The original pilot's coverage
+percentages measure a different, full-reference-network decision and should
+not be treated as standalone alert detection rates.
+
 ## Fixed protocol
 
 At each hour, take the median of the *available selected* readings, requiring at
