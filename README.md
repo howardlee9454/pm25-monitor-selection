@@ -5,6 +5,11 @@ simple greedy algorithm for the robust objective matched the exact optimum at
 every tested budget. Keep this analysis as a benchmark and give the final
 project a harder operational decision.
 
+The standalone alert prototype is on `research/standalone-alerts`. See
+[ALERTS.md](ALERTS.md) for its selected-only rule, joint-versus-sequential
+optimization, blocked validation, outage evaluation, and reproduction commands.
+The pilot code and saved results below are preserved.
+
 ## Reproduce the pilot
 
 From the repository root, with Python 3.11 or 3.12:
