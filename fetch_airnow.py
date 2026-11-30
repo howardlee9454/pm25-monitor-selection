@@ -36,12 +36,15 @@ def get_period(year, cache, month=None):
     return files
 
 
-def prepare_period(files, year, month=None):
+def prepare_period(files, year, month=None, *, counties=COUNTIES):
     meta = pd.read_csv(files["meta"], dtype={"AQSID": str, "airnow_countyAQSCode": str},
                        usecols=["AQSID", "airnow_countyAQSCode", "airnow_monitorType", "stateCode",
                                 "deviceDeploymentID", "latitude", "longitude", "locationName"])
-    meta = meta.loc[(meta.stateCode == "PA") & meta.airnow_countyAQSCode.isin(COUNTIES) &
-                    (meta.airnow_monitorType == "Permanent") & meta.AQSID.str.fullmatch(r"42[0-9]{7}", na=False)]
+    keep = ((meta.stateCode == "PA") & (meta.airnow_monitorType == "Permanent")
+            & meta.AQSID.str.fullmatch(r"42[0-9]{7}", na=False))
+    if counties is not None:
+        keep &= meta.airnow_countyAQSCode.isin(counties)
+    meta = meta.loc[keep].copy()
     meta = meta.set_index("deviceDeploymentID")
     if not meta.index.is_unique:
         raise ValueError(f"Duplicate deployment metadata: {files['meta']}")

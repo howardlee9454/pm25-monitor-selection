@@ -15,6 +15,151 @@ detection from 63.5% to 65.8% at four monitors, within a 1% false-hour budget;
 exact optimization still takes only seconds. Full results and limitations are
 in [ALERTS.md](ALERTS.md#measured-results-november-9-2026).
 
+The statewide research question and decision priorities are finalized in
+[STATEWIDE_RESEARCH.md](STATEWIDE_RESEARCH.md). The next study will maximize
+regional/year coverage under single-monitor outages while retaining at least
+90% of optimal pooled training coverage. Seasonal stability will be evaluated
+separately. Step 2 is complete: [STATEWIDE_LABELS.md](STATEWIDE_LABELS.md) defines
+West/Central/East reference areas, episode rules, support checks, and the measured
+2023-2024 label audit. The first k=9 full-fitting MILP comparison is complete
+below. A reusable statewide data pipeline and later validation remain future work.
+
+## First statewide fitting comparison (k=9)
+
+This experiment reads the existing audited `episodes.csv`, `sites.csv`,
+`support.csv`, and `reference_hours.csv` under
+`runs/statewide_reference_audit/full_training/`. It checks for 30 eligible
+monitors, 786 scored episodes, and all six supported region-year groups. It
+uses the recorded weights and fixed denominators without regenerating labels.
+It performs no greedy benchmark, later-block evaluation, or 2025 evaluation.
+
+Both models use exactly nine binary site choices. Continuous episode variables
+are constrained to equal the logical OR of their selected, online detectors.
+The pooled model maximizes total normalized weighted coverage. The robust model
+maximizes minimum normalized regional/year coverage over every candidate-site
+outage and no outage, with pooled online coverage at least 90% of the certified
+pooled optimum. Removing an unselected site leaves coverage unchanged.
+
+SciPy 1.16.3's HiGHS backend solves the MILPs with zero relative gap requested
+and 1e-9 MIP/primal/dual feasibility tolerances. Exactness is numerical, under
+those tolerances. Secondary solves maximize pooled coverage at the optimal
+robust value, then prefer the lexicographically smallest sorted site list via
+sequential binary objectives. Pooled ties use the same site-ID rule. The time
+limit is per solve phase; reported total solver runtime includes tie-breaking.
+
+The November 26, 2026 run produced:
+
+| Network | Pooled coverage | Worst region/year single-outage coverage | Worst region/year | Failed site | Total solver time | Status / gap |
+| --- | ---: | ---: | --- | --- | ---: | --- |
+| Pooled optimum | 60.6734% | 16.7331% | West / 2024 | 42-003-0064 | 0.259 s | Optimal / 0% |
+| Outage-robust optimum | 56.4797% | 21.8016% | West / 2023 | 42-003-0064 | 26.775 s | Optimal / 0% |
+
+The certified pooled optimum P* is 60.67335942095342%, so its 90% floor is
+54.60602347885808%. The robust network retains 93.0881% of P*. Its worst outage
+coverage increases by 5.0685 percentage points while pooled coverage decreases
+by 4.1937 points. Primary optimization took 0.019 s for pooled and 6.324 s for
+robust; the remaining time is tie-breaking. This is a fitting comparison, with
+no claim about performance on future data or a need for a new algorithm.
+
+From the repository root, create an environment, install pinned dependencies,
+and reproduce into a new output directory:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python statewide_compare.py --input-dir runs/statewide_reference_audit/full_training --output runs/statewide_k9_reproduction --budget 9 --retention 0.90 --time-limit 300
+.venv/bin/python verify_statewide_comparison.py --input-dir runs/statewide_reference_audit/full_training --output runs/statewide_k9_reproduction
+.venv/bin/python -m unittest -v test_statewide_compare test_statewide_labels test_alerts
+```
+
+Measured artifacts are in `runs/statewide_k9_20261126/`: the two-row
+`results.csv` includes complete selected IDs, scores, worst-case identity,
+runtime, status, bounds, and gap; `scenario_coverage.csv` contains 372 scenario
+rows; solver certificates and provenance are JSON. The standalone verifier
+uses only standard-library CSV parsing, set intersections, and `math.fsum`,
+independently reloading the audited labels. All reported coverage metrics,
+budgets, the floor, and solver objectives agree within 2.3e-16. All 24 existing
+tests and eight new tests pass; small-network MILPs are also checked against
+exhaustive enumeration, and altered results are rejected by the verifier.
+
+If a later run times out before certifying P*, its floor is explicitly labeled
+incumbent-relative, with the pooled bound and a conservative retention guarantee.
+It must not be presented as the intended robust optimum under 90% of true P*.
+The input audit files are local ignored artifacts, so independent reviewers
+need the supplied review bundle or those exact CSVs, not just a source checkout.
+
+## Chronological statewide validation (k=9)
+
+Three expanding windows fit both nine-monitor networks with a separate certified
+90%-of-optimum pooled floor for each fitting window. Eligibility and the 95th
+percentile thresholds come from fitting data. The subsequent six-month block
+uses the frozen reference sites and thresholds for both networks and all outages.
+
+| Evaluation block | Pooled network worst outage | Robust network worst outage | Robust minus pooled | Evaluation pooled retention |
+| --- | ---: | ---: | ---: | ---: |
+| Jul–Dec 2023 | 0.00% | 2.64% | +2.64 pp | 91.50% |
+| Jan–Jun 2024 | 8.28% | 7.77% | −0.51 pp | 108.70% |
+| Jul–Dec 2024 | 8.08% | 14.59% | +6.50 pp | 114.04% |
+
+All six fitting optima were certified with zero reported gap. The robust network
+improved later-block worst-outage coverage in two of three folds. Evaluation
+retention is robust-network pooled coverage divided by the pooled network's
+coverage on the same later block. The 90% constraint applies during fitting.
+The evaluation region-year groups contained 23–53 scored episodes. The report
+retains all groups. An empty group has undefined coverage and the worst-case
+score is taken over nonempty groups, or left undefined if every group is empty.
+
+After installing the pinned requirements, run from the repository root:
+
+```sh
+.venv/bin/python statewide_validate.py --panel runs/statewide_feasibility/statewide_training_hourly.csv.gz --output runs/statewide_k9_blocked_reproduction --time-limit 300
+python3 verify_statewide_validation.py --output runs/statewide_k9_blocked_reproduction --panel runs/statewide_feasibility/statewide_training_hourly.csv.gz
+.venv/bin/python -m unittest -v test_statewide_compare test_statewide_labels test_alerts
+```
+
+Measured outputs are under `runs/statewide_k9_blocked_validation/`. The review
+bundle provides the exact hourly panel, fold labels, selected sites, solver
+bounds, scenario scores, verification reports, and source diff. The original
+fitting comparison was reverified with the corrected finite-value checks.
+
+## Statewide 2025 retrospective evaluation (k=9)
+
+The 2025 evaluation uses the two full-fit nine-monitor selections and the 30
+reference sites, region assignments, and 95th-percentile thresholds archived
+from 2023–2024. Both selections use one set of regional episode labels and
+denominators. We evaluate each selection online and after each selected site
+fails in turn. 2025 readings were previously inspected in the southwest
+Pennsylvania pilot.
+
+| Selection | Statewide pooled coverage | Worst regional coverage after one outage | Limiting outage |
+| --- | ---: | ---: | --- |
+| Pooled | 42.25% | 15.21% | Central, 42-013-0801 |
+| Outage robust | 34.83% | 15.21% | Central, 42-013-0801 |
+
+The robust selection's pooled coverage was 7.42 percentage points lower. Its
+observed coverage ratio relative to the pooled selection was 82.44%. The 90%
+floor belonged to the 2023–2024 fitting problem. The regional minimum tied in
+Central. The robust selection's West outage score was 12.44 points lower.
+
+The statewide panel contains 8,760 UTC hours and 42 Pennsylvania permanent
+site columns from the twelve monthly AirNow files and their metadata. All 30
+frozen sites had some readings. Each region met its reference reporting
+requirement every hour. There were 294 scored episodes and zero censored
+episodes. Coverage was defined in all three regions.
+
+With the pinned dependencies installed, reproduce from the repository or
+extracted review bundle root, using a fresh output directory:
+
+```sh
+.venv/bin/python statewide_retrospective.py --cache data/airnow_cache --output runs/statewide_k9_retrospective_2025_reproduction
+python3 verify_statewide_retrospective.py --cache data/airnow_cache --output runs/statewide_k9_retrospective_2025_reproduction
+.venv/bin/python -m unittest -v test_statewide_retrospective test_statewide_compare test_statewide_labels test_alerts
+```
+
+The measured output is in `runs/statewide_k9_retrospective_2025/`. The review
+bundle contains the exact monthly files, frozen inputs, saved panel and labels,
+regional and outage scenario scores, verification, and source diff.
+
 ## Reproduce the pilot
 
 From the repository root, with Python 3.11 or 3.12:
