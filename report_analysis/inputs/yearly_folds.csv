@@ -1,0 +1,4 @@
+evaluation_year,train_first,train_last,eligible_sites,central_sites,east_sites,west_sites,fitting_scored_episodes,evaluation_scored_episodes,evaluation_censored_episodes,label_rule,archived_fit
+2023,2020,2022,22,9,4,9,1256,500,2,fold-only thresholds,False
+2024,2020,2023,20,8,4,8,1559,203,0,fold-only thresholds,False
+2025,2020,2024,20,8,4,8,1921,259,0,archived common-panel 2023–2024 thresholds,True

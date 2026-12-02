@@ -1,0 +1,5 @@
+objective,training_weights,statewide_coverage_pct,worst_outage_coverage_pct,priority_caught,priority_total
+Statewide,Standard,56.47,11.85,28,33
+Statewide,Industrial,56.47,9.83,32,33
+Outage-aware,Standard,48.80,17.55,33,33
+Outage-aware,Industrial,51.34,28.96,33,33

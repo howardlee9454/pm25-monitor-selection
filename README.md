@@ -1,9 +1,75 @@
-# PM₂.₅ monitor selection: feasibility pilot
+# Pennsylvania PM₂.₅ monitor selection
 
-**Result:** Year and outage robustness changed the useful monitor choices, but a
-simple greedy algorithm for the robust objective matched the exact optimum at
-every tested budget. Keep this analysis as a benchmark and give the final
-project a harder operational decision.
+## Final report analysis
+
+The [report exhibits](report/README.md) are ready for drafting, with two print-size
+figures, CSV and LaTeX tables, captions, and a single generation command. The
+[folder audit](report/CLEANUP.md) identifies earlier datasets and lists optional
+deletions for review.
+
+The completed CMU 18-660 experiments are in [report_analysis](report_analysis/README.md).
+The final comparison uses the same 20 candidate monitors and frozen 2020–2024
+training labels. With standard weights and nine active monitors, greedy
+selected exactly the same sites as the certified statewide MILP for the fixed
+roster and each of the four seasonal rosters. That result applies to the
+statewide coverage objective on this dataset.
+
+| Seasonal objective | Training weights | Statewide online | Worst regional outage | Priority episodes caught |
+| --- | --- | ---: | ---: | ---: |
+| Statewide | Standard | 56.47% | 11.85% | 28/33 |
+| Statewide | Industrial | 56.47% | 9.83% | 32/33 |
+| Outage-aware | Standard | 48.80% | 17.55% | 33/33 |
+| Outage-aware | Industrial | 51.34% | 28.96% | 33/33 |
+
+All four rows score the same 259 episodes with the original reciprocal detector
+weights. Priority detections are raw counts. Industrial weighting uses a
+multiplier of one in fitting. The original HiGHS MILP certified all four
+seasonal rosters for the combined outage-aware industrial arm. The project
+had already inspected 2025, so these scores are retrospective.
+
+The package also contains the monitor-budget and industrial-multiplier sweeps,
+cyclic seasonal replacement caps, and sensitivity to the episode-definition
+percentile. The separate chronology showed improved worst-outage coverage with
+rotation in five of six year-by-objective comparisons across 2023–2025. The
+historical folds used 22, 20, and 20 eligible sites, respectively.
+
+### Reproduce the report analysis
+
+From the repository root with Python 3.12, use these commands to write regenerated
+outputs to a fresh directory under `runs/`.
+
+```sh
+mkdir -p runs
+cd report_analysis
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+export PM25_REPORT_OUTPUT_DIR="$(mktemp -d ../runs/report_analysis_reproduction.XXXXXX)"
+.venv/bin/python report.py
+.venv/bin/python experiments.py
+.venv/bin/python verify_combined.py
+.venv/bin/python sensitivity.py
+```
+
+Use [Findings.md](report_analysis/Findings.md) for the summary,
+[matched_algorithms.csv](report_analysis/outputs/matched_algorithms.csv) for
+the matched baseline, and [experiments.csv](report_analysis/outputs/experiments.csv)
+for the four-way table and both sweeps. In that table, select `k=9`,
+`schedule=seasonal`, and multipliers `0` and `1`. Use
+[rotation_by_year.pdf](report_analysis/outputs/rotation_by_year.pdf),
+[budget_sweep.pdf](report_analysis/outputs/budget_sweep.pdf), and
+[industrial_rosters.pdf](report_analysis/outputs/industrial_rosters.pdf) for
+report figures. The supplied [coverage_2025.pdf](report_analysis/outputs/coverage_2025.pdf)
+covers the original comparisons and omits the combined model. See the
+[report package guide](report_analysis/README.md) for the remaining tables,
+data provenance, and reproduction checks.
+
+The next milestone is the written report and related-work review.
+
+## Earlier pilot and statewide experiments
+
+Year and outage robustness changed the useful monitor choices in the
+Southwest Pennsylvania pilot. Robust greedy matched the exact optimum at
+every tested budget.
 
 The standalone alert prototype is on `research/standalone-alerts`. See
 [ALERTS.md](ALERTS.md) for its selected-only rule, joint-versus-sequential
@@ -16,13 +82,12 @@ exact optimization still takes only seconds. Full results and limitations are
 in [ALERTS.md](ALERTS.md#measured-results-november-9-2026).
 
 The statewide research question and decision priorities are finalized in
-[STATEWIDE_RESEARCH.md](STATEWIDE_RESEARCH.md). The next study will maximize
-regional/year coverage under single-monitor outages while retaining at least
-90% of optimal pooled training coverage. Seasonal stability will be evaluated
-separately. Step 2 is complete: [STATEWIDE_LABELS.md](STATEWIDE_LABELS.md) defines
-West/Central/East reference areas, episode rules, support checks, and the measured
-2023-2024 label audit. The first k=9 full-fitting MILP comparison is complete
-below. A reusable statewide data pipeline and later validation remain future work.
+[STATEWIDE_RESEARCH.md](STATEWIDE_RESEARCH.md). The original statewide study
+maximized regional/year coverage under single-monitor outages while retaining
+at least 90% of optimal pooled training coverage. [STATEWIDE_LABELS.md](STATEWIDE_LABELS.md)
+defines the West, Central, and East reference areas, episode rules, support
+checks, and the 2023–2024 label audit. The first statewide fitting and 2025
+evaluations below used a 30-site panel.
 
 ## First statewide fitting comparison (k=9)
 
@@ -247,7 +312,7 @@ matches the exact robust score for all budgets at both thresholds. An
 independent set-based enumeration verified the exact robust scores and
 held-out coverage for both runs.
 
-## Recommended extension
+## Pilot-era alert proposal
 
 Use the full network to label retrospective episodes. Give a standalone
 alert rule only the selected monitors' readings and train it jointly with
