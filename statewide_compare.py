@@ -167,7 +167,7 @@ class Model:
         for j in sites:
             self.add({z: 1., j: -1.}, lower=0.)
 
-    def solve(self, objective, time_limit):
+    def solve(self, objective, time_limit, *, presolve=True):
         c = np.zeros(self.size)
         for column, value in objective.items():
             c[column] = -value  # SciPy minimizes.
@@ -181,7 +181,7 @@ class Model:
             warnings.filterwarnings("ignore", message="Unrecognized options detected.*", category=RuntimeWarning)
             result = milp(c, integrality=integer, bounds=Bounds(np.zeros(self.size), np.ones(self.size)),
                           constraints=LinearConstraint(a, self.lower, self.upper),
-                          options={"mip_rel_gap": 0., "time_limit": time_limit,
+                          options={"mip_rel_gap": 0., "time_limit": time_limit, "presolve": presolve,
                                    "mip_feasibility_tolerance": 1e-9,
                                    "primal_feasibility_tolerance": 1e-9,
                                    "dual_feasibility_tolerance": 1e-9})
@@ -212,9 +212,16 @@ def optimize(data, budget, time_limit, robust=False, pooled_floor=0.):
         try:
             candidate, result = model.solve(objective, time_limit)
         except NoIncumbent as exc:
-            if exc.fields["status"] != 1:
+            if exc.fields["status"] == 2:
+                # The prior incumbent satisfies this locked model. Retry the
+                # same tie-break without HiGHS presolve's numerical reductions.
+                candidate, result = model.solve(objective, time_limit, presolve=False)
+                result["presolve_retry"] = exc.fields
+                result["runtime_seconds"] += exc.fields["runtime_seconds"]
+            elif exc.fields["status"] == 1:
+                candidate, result = incumbent, exc.fields
+            else:
                 raise
-            candidate, result = incumbent, exc.fields
         phases.append(dict(phase=name, **result))
         return candidate, result
 
