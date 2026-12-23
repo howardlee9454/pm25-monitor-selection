@@ -1,9 +1,8 @@
-# Pennsylvania PM₂.₅ report exhibits
+# Report and supporting exhibits
 
-The three main exhibits fit a two-column layout. Figure 1 is 3.35 inches
-wide and Figure 2 spans both columns at 7 inches. Use the vector PDFs in the
-report. The PNGs are 600 dpi. Each LaTeX table fragment fits a 3.35-inch
-column and can be included with `\input{...}` inside a `table` float.
+**[Selecting Nine PM₂.₅ Monitors in Pennsylvania (PDF)](pm25-monitor-selection.pdf)**
+
+Figure numbers below follow the finished paper. The export filenames retain their original numbering.
 
 Generate all exhibits from the repository root using the environment pinned
 by [report_analysis](../report_analysis/requirements.txt).
@@ -20,7 +19,21 @@ into a separate location. The generator reads the existing results directly.
 
 ## Main exhibits
 
-### Figure 1 — Does seasonal rotation help across years?
+### Figure 1 — What does the nine-monitor limit cost in coverage?
+
+[PDF](figures/figure_2_budget_sweep.pdf) · [PNG](figures/figure_2_budget_sweep.png) · [Source CSV](../report_analysis/outputs/experiments.csv)
+
+**Caption.** Retrospective 2025 weighted coverage at each tested monitor budget
+on the common 20-site candidate panel. Fixed and seasonal schedules for both
+objectives were fit on 2020–2024 using standard weights. The left panel shows
+statewide coverage with all selected monitors online. The right shows the
+minimum regional coverage across single-monitor outages. The dotted line
+marks nine active monitors, the assumed operating limit.
+
+**Finding.** For the seasonal statewide objective, all-online coverage was
+39.43%, 56.47%, and 70.16% at six, nine, and twelve active monitors.
+
+### Figure 2 — Does seasonal rotation help across years?
 
 [PDF](figures/figure_1_rotation_by_year.pdf) · [PNG](figures/figure_1_rotation_by_year.png) · [Source CSV](../report_analysis/inputs/yearly_comparison.csv) · [Fitting windows](../report_analysis/inputs/yearly_folds.csv)
 
@@ -48,20 +61,6 @@ Industrial weighting uses multiplier 1 during fitting.
 worst-outage coverage, 28.96%. Both outage-aware models caught all 33 priority
 episodes.
 
-### Figure 2 — What does the nine-monitor limit cost in coverage?
-
-[PDF](figures/figure_2_budget_sweep.pdf) · [PNG](figures/figure_2_budget_sweep.png) · [Source CSV](../report_analysis/outputs/experiments.csv)
-
-**Caption.** Retrospective 2025 weighted coverage at each tested monitor budget
-on the common 20-site candidate panel. Fixed and seasonal schedules for both
-objectives were fit on 2020–2024 using standard weights. The left panel shows
-statewide coverage with all selected monitors online. The right shows the
-minimum regional coverage across single-monitor outages. The dotted line
-marks nine active monitors, the assumed operating limit.
-
-**Finding.** For the seasonal statewide objective, all-online coverage was
-39.43%, 56.47%, and 70.16% at six, nine, and twelve active monitors.
-
 ## Supporting exhibits
 
 ### Table S1 — Matched greedy and statewide MILP
@@ -82,11 +81,10 @@ schedules on this dataset.
 | Industrial-weight strength | [Experiment CSV](../report_analysis/outputs/experiments.csv), seasonal `k=9` at multipliers 0, 0.5, 1, and 2 |
 | Seasonal replacement caps | [Replacement caps CSV](../report_analysis/outputs/replacement_caps.csv) |
 | Episode-definition percentile | [Threshold sensitivity CSV](../report_analysis/outputs/threshold_sensitivity.csv) |
-| Alternative roster-to-season assignments | [Assignment permutations](../runs/statewide_k9_seasonal_yearly_validation/permutations.csv) and [rotation summary](../runs/statewide_k9_seasonal_yearly_validation/rotation_summary.csv) in the archived yearly validation |
+| Alternative roster-to-season assignments | Section 4.5 of the [report](pm25-monitor-selection.pdf) compares the intended timing with the 23 alternatives |
 | Selected sites by season | [Historical and standard rosters](../report_analysis/outputs/rosters.csv), [combined and sweep rosters](../report_analysis/outputs/experiments.csv) in `selected_by_season`, and [industrial roster figure](../report_analysis/outputs/industrial_rosters.pdf) |
 
-Use the three main exhibits in the report body. Table S1 fits the methods
-section if space permits. The project previously inspected 2025, including
+The project previously inspected 2025, including
 in the Southwest Pennsylvania pilot. Regional reference episodes are
 operational labels, and industrial proximity measures a monitoring priority.
 
