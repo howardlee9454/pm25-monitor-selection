@@ -29,3 +29,22 @@ With industrial weights, choosing outage protection gained 19.13 percentage poin
 | [Report exhibits](report/README.md) | Figures, captions, and machine-readable tables for the paper. |
 | [Reproduction guide](report_analysis/README.md) | Python 3.12 setup and commands to regenerate results from the frozen inputs, with a [verification record](report_analysis/VERIFICATION.md). |
 | [Earlier experiments](EXPERIMENTS.md) | The southwest Pennsylvania pilot, first statewide comparison, and standalone alert study, with their respective candidate panels and evaluation periods. |
+
+## Python source
+
+| Directory | Contents |
+| --- | --- |
+| [monitor_selection/data](monitor_selection/data/) | Download and prepare AirNow observations. |
+| [monitor_selection/pilot](monitor_selection/pilot/) | Southwest Pennsylvania coverage pilot and standalone alerts. |
+| [monitor_selection/statewide](monitor_selection/statewide/) | Regional episode labels, greedy selection, MILP models, and seasonal and industrial experiments. |
+| [monitor_selection/verification](monitor_selection/verification/) | Independent checks for statewide runs. |
+| [tests](tests/) | Unit and regression tests for the research code. |
+| [report_analysis](report_analysis/) and [report](report/) | Reproduce the paper’s analysis and generate its figures and tables. |
+
+Run research commands from the repository root with Python 3.12. For example:
+
+```sh
+python -m pip install -r requirements.txt
+python -m monitor_selection.pilot.pilot --panel data/regional_hourly.csv.gz --output runs/pilot
+python -m unittest discover -s tests -v
+```

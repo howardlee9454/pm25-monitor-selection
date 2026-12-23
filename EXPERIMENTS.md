@@ -69,9 +69,9 @@ and reproduce into a new output directory:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python statewide_compare.py --input-dir runs/statewide_reference_audit/full_training --output runs/statewide_k9_reproduction --budget 9 --retention 0.90 --time-limit 300
-.venv/bin/python verify_statewide_comparison.py --input-dir runs/statewide_reference_audit/full_training --output runs/statewide_k9_reproduction
-.venv/bin/python -m unittest -v test_statewide_compare test_statewide_labels test_alerts
+.venv/bin/python -m monitor_selection.statewide.statewide_compare --input-dir runs/statewide_reference_audit/full_training --output runs/statewide_k9_reproduction --budget 9 --retention 0.90 --time-limit 300
+.venv/bin/python -m monitor_selection.verification.verify_statewide_comparison --input-dir runs/statewide_reference_audit/full_training --output runs/statewide_k9_reproduction
+.venv/bin/python -m unittest -v tests.test_statewide_compare tests.test_statewide_labels tests.test_alerts
 ```
 
 Measured artifacts are in `runs/statewide_k9_20261126/`: the two-row
@@ -114,9 +114,9 @@ score is taken over nonempty groups, or left undefined if every group is empty.
 After installing the pinned requirements, run from the repository root:
 
 ```sh
-.venv/bin/python statewide_validate.py --panel runs/statewide_feasibility/statewide_training_hourly.csv.gz --output runs/statewide_k9_blocked_reproduction --time-limit 300
-python3 verify_statewide_validation.py --output runs/statewide_k9_blocked_reproduction --panel runs/statewide_feasibility/statewide_training_hourly.csv.gz
-.venv/bin/python -m unittest -v test_statewide_compare test_statewide_labels test_alerts
+.venv/bin/python -m monitor_selection.statewide.statewide_validate --panel runs/statewide_feasibility/statewide_training_hourly.csv.gz --output runs/statewide_k9_blocked_reproduction --time-limit 300
+python3 -m monitor_selection.verification.verify_statewide_validation --output runs/statewide_k9_blocked_reproduction --panel runs/statewide_feasibility/statewide_training_hourly.csv.gz
+.venv/bin/python -m unittest -v tests.test_statewide_compare tests.test_statewide_labels tests.test_alerts
 ```
 
 Measured outputs are under `runs/statewide_k9_blocked_validation/`. The review
@@ -149,13 +149,12 @@ frozen sites had some readings. Each region met its reference reporting
 requirement every hour. There were 294 scored episodes and zero censored
 episodes. Coverage was defined in all three regions.
 
-With the pinned dependencies installed, reproduce from the repository or
-extracted review bundle root, using a fresh output directory:
+With the pinned dependencies installed, reproduce from the repository root, using a fresh output directory:
 
 ```sh
-.venv/bin/python statewide_retrospective.py --cache data/airnow_cache --output runs/statewide_k9_retrospective_2025_reproduction
-python3 verify_statewide_retrospective.py --cache data/airnow_cache --output runs/statewide_k9_retrospective_2025_reproduction
-.venv/bin/python -m unittest -v test_statewide_retrospective test_statewide_compare test_statewide_labels test_alerts
+.venv/bin/python -m monitor_selection.statewide.statewide_retrospective --cache data/airnow_cache --output runs/statewide_k9_retrospective_2025_reproduction
+python3 -m monitor_selection.verification.verify_statewide_retrospective --cache data/airnow_cache --output runs/statewide_k9_retrospective_2025_reproduction
+.venv/bin/python -m unittest -v tests.test_statewide_retrospective tests.test_statewide_compare tests.test_statewide_labels tests.test_alerts
 ```
 
 The measured output is in `runs/statewide_k9_retrospective_2025/`. The review
@@ -170,12 +169,12 @@ From the repository root, with Python 3.11 or 3.12:
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python pilot.py --panel data/regional_hourly.csv.gz --output runs/pilot
-python pilot.py --panel data/regional_hourly.csv.gz --output runs/sensitivity_2 --excess 2
+python -m monitor_selection.pilot.pilot --panel data/regional_hourly.csv.gz --output runs/pilot
+python -m monitor_selection.pilot.pilot --panel data/regional_hourly.csv.gz --output runs/sensitivity_2 --excess 2
 ```
 
 The regional hourly panel and coordinates are included; the commands above do
-not download data. `fetch_airnow.py` rebuilds the panel from the US Forest Service
+not download data. `monitor_selection/data/fetch_airnow.py` rebuilds the panel from the US Forest Service
 AirFire archive of EPA AirNow data: annual files for 2023–2024 and monthly
 files for 2025, cropped to the nominal periods in UTC. It keeps permanent PM₂.₅
 sites in six southwest Pennsylvania counties (FIPS 003, 005, 007, 051, 125,
@@ -190,7 +189,7 @@ instead, put EPA's original `hourly_88101_2023.zip`, `hourly_88101_2024.zip`,
 and `hourly_88101_2025.zip` in a separate directory, then run:
 
 ```bash
-python pilot.py --data-dir aqs_data --output aqs_results
+python -m monitor_selection.pilot.pilot --data-dir aqs_data --output aqs_results
 ```
 
 The AQS reader was checked on a small fixture for county and method filters,

@@ -280,6 +280,13 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def source_hashes(*paths):
+    """Hash package sources while preserving the filenames used in run manifests."""
+    package_dir = Path(__file__).resolve().parents[1]
+    sources = [package_dir / name for name in paths]
+    return {path.name: sha(path) for path in sources}
+
+
 def run(directory, output, budget=9, retention=.9, time_limit=300.):
     if budget != 9 or retention != .9:
         raise ValueError("This focused experiment requires k=9 and retention=0.90")
@@ -334,7 +341,10 @@ def run(directory, output, budget=9, retention=.9, time_limit=300.):
     status = subprocess.check_output(["git", "status", "--porcelain"], text=True)
     dump(output / "provenance.json", dict(input_directory=str(directory.resolve()),
          input_sha256={name: sha(directory / name) for name in INPUT_FILES},
-         code_sha256={name: sha(Path(__file__).with_name(name)) for name in ["statewide_compare.py", "verify_statewide_comparison.py"]},
+         code_sha256=source_hashes(
+             "statewide/statewide_compare.py",
+             "verification/verify_statewide_comparison.py",
+         ),
          python=platform.python_version(), numpy=np.__version__, pandas=pd.__version__, scipy=scipy.__version__,
          solver="HiGHS via scipy.optimize.milp", mip_rel_gap=0.,
          feasibility_tolerances=dict(mip=1e-9, primal=1e-9, dual=1e-9), time_limit_per_phase_seconds=time_limit,
@@ -343,7 +353,7 @@ def run(directory, output, budget=9, retention=.9, time_limit=300.):
          git_commit=commit, git_status=status, used_2025=False,
          scope="Full 2023-2024 fitting reference coverage only; archived AirNow, not validated AQS"))
     # This module is deliberately independent of the MILP implementation.
-    from verify_statewide_comparison import verify
+    from monitor_selection.verification.verify_statewide_comparison import verify
     verify(directory, output)
     print(pd.DataFrame(results).to_string(index=False), flush=True)
     print(json.dumps(guarantee, indent=2), flush=True)

@@ -9,8 +9,8 @@ import math
 from pathlib import Path
 from zipfile import ZipFile
 
-from verify_statewide_comparison import finite, read_csv, require
-from verify_statewide_seasonal import SEASONS, direct_schedule, keyed, load_labels
+from .verify_statewide_comparison import finite, read_csv, require
+from .verify_statewide_seasonal import SEASONS, direct_schedule, keyed, load_labels
 
 TOL = 1e-7
 EARTH_KM = 6371.0088

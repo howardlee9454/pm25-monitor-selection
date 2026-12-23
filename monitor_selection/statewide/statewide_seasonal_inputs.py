@@ -10,9 +10,9 @@ from urllib.error import HTTPError
 import numpy as np
 import pandas as pd
 
-from fetch_airnow import BASE, get_period, prepare_period
-from statewide_compare import dump, sha
-from statewide_labels import extract_reference, load_training, season, site_regions
+from monitor_selection.data.fetch_airnow import BASE, get_period, prepare_period
+from .statewide_compare import dump, sha
+from .statewide_labels import extract_reference, load_training, season, site_regions
 
 LAST_FIT_YEAR = 2024
 YEARS = tuple(range(2020, LAST_FIT_YEAR + 1))

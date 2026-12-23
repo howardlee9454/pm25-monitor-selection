@@ -6,7 +6,7 @@ import json
 import math
 from pathlib import Path
 
-from verify_statewide_comparison import TOL, direct_scores, finite, read_csv, read_events, require
+from .verify_statewide_comparison import TOL, direct_scores, finite, read_csv, read_events, require
 
 BUDGET = 9
 METHODS = ("greedy", "pooled", "outage_robust")

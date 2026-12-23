@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from pilot import episodes
+from monitor_selection.pilot.pilot import episodes
 
 # County lists: PA DEP Regional Office Contacts, accessed November 9, 2026.
 REGION_SOURCE = "https://www.pa.gov/agencies/dep/programs-and-services/waste-programs/solid-waste-programs/residual-waste-program/residual-waste-program-contacts"

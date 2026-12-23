@@ -11,7 +11,7 @@ retain their original provenance.
 
 | Material | Location and scope |
 | --- | --- |
-| Research and verification code | Root Python scripts and tests. The standalone report-analysis reproduction has its own pinned requirements and archived solver source under [report_analysis](../report_analysis/README.md). |
+| Research and verification code | Research code is in [monitor_selection](../monitor_selection), and its tests are in [tests](../tests). The standalone report-analysis reproduction has its own pinned requirements and archived solver source under [report_analysis](../report_analysis/README.md). |
 | Frozen inputs and verified outputs | [report_analysis/inputs](../report_analysis/inputs) and [report_analysis/outputs](../report_analysis/outputs). The main four-way comparison uses 20 candidates fit on 2020–2024 and 259 scored 2025 episodes. |
 | Southwest Pennsylvania pilot | [Pilot results](../results) and [2 µg/m³ sensitivity](../sensitivity_2). Seven eligible sites fit on 2023–2024, with a retrospective 2025 evaluation. |
 | First statewide MILP and retrospective evaluation | [Full fit](../runs/statewide_k9_20261126) and [2025 evaluation](../runs/statewide_k9_retrospective_2025). The 2023–2024 fit used 30 candidates and the 2025 evaluation scored 294 episodes. |

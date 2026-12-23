@@ -5,7 +5,7 @@ import json
 import math
 from pathlib import Path
 
-from verify_statewide_comparison import TOL, direct_scores, finite, read_csv, read_events, require
+from .verify_statewide_comparison import TOL, direct_scores, finite, read_csv, read_events, require
 
 EXPECTED_FOLDS = {
     "fold_1": ("2023-07-01", "2024-01-01"),

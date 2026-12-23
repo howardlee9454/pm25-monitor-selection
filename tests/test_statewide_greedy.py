@@ -3,8 +3,8 @@ import unittest
 
 import numpy as np
 
-from statewide_compare import Data
-from statewide_greedy import greedy_select
+from monitor_selection.statewide.statewide_compare import Data
+from monitor_selection.statewide.statewide_greedy import greedy_select
 
 
 class GreedyTests(unittest.TestCase):

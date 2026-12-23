@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from statewide_compare import ATOL, Data, data_from_episodes, dump, parse_boolean, score, sha
-from statewide_seasonal_inputs import REGIONS, SEASONS
-from statewide_validate import certified, solve, write_csv
+from .statewide_compare import ATOL, Data, data_from_episodes, dump, parse_boolean, score, sha, source_hashes
+from .statewide_seasonal_inputs import REGIONS, SEASONS
+from .statewide_validate import certified, solve, write_csv
 
 BUDGET = 9
 RETENTION = .90
@@ -235,9 +235,13 @@ def run(inputs, output, time_limit):
                inputs / "archived_fit_results.csv", inputs / "archived_2025_results.csv"]
     dump(output / "provenance.json", dict(k=BUDGET, retention=RETENTION, windows=windows,
          used_2025_for_fitting=False, input_sha256={str(p.relative_to(inputs)): sha(p) for p in sources},
-         code_sha256={name: sha(Path(__file__).with_name(name)) for name in (
-             "statewide_seasonal.py", "statewide_seasonal_inputs.py", "verify_statewide_seasonal.py",
-             "statewide_compare.py", "statewide_labels.py")},
+         code_sha256=source_hashes(
+             "statewide/statewide_seasonal.py",
+             "statewide/statewide_seasonal_inputs.py",
+             "verification/verify_statewide_seasonal.py",
+             "statewide/statewide_compare.py",
+             "statewide/statewide_labels.py",
+         ),
          primary_group_rules="Fixed: region/calendar year. Seasonal: region/season-year. Empty denominators are undefined.",
          annual_outage="One physical site failed in all four seasons; aggregate episode weights before taking the minimum."))
     print(pd.DataFrame(tables["annual_2025"]).to_string(index=False), flush=True)

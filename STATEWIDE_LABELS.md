@@ -16,7 +16,7 @@ Use three fixed, disjoint county-based study areas:
 
 County membership follows the [PA DEP regional county lists](https://www.pa.gov/agencies/dep/programs-and-services/waste-programs/solid-waste-programs/residual-waste-program/residual-waste-program-contacts),
 accessed November 9, 2026, and is encoded for all 67 counties in
-`statewide_labels.py`. The paired areas are our analytical aggregations, not
+`monitor_selection/statewide/statewide_labels.py`. The paired areas are our analytical aggregations, not
 official DEP designations or inferred airsheds. Their pairing was chosen from
 geographic adjacency and site counts before computing coverage or optimizing.
 
@@ -129,8 +129,8 @@ The audit entry point consumes the existing exploratory panel. The reusable
 statewide download/preparation pipeline remains step 3. With existing dependencies:
 
 ```sh
-python -m unittest -v test_statewide_labels
-python statewide_labels.py --output runs/statewide_reference_audit_reproduction
+python -m unittest -v tests.test_statewide_labels
+python -m monitor_selection.statewide.statewide_labels --output runs/statewide_reference_audit_reproduction
 ```
 
 The final audit is `runs/statewide_reference_audit/`; exploratory

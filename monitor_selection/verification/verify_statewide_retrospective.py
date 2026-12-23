@@ -8,7 +8,7 @@ import json
 from itertools import groupby
 from pathlib import Path
 
-from verify_statewide_comparison import TOL, direct_scores, finite, read_csv, read_events, require
+from .verify_statewide_comparison import TOL, direct_scores, finite, read_csv, read_events, require
 
 REGIONS = ("Central", "East", "West")
 METHODS = ("pooled", "outage_robust")

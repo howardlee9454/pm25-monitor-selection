@@ -9,10 +9,10 @@ import shutil
 
 import pandas as pd
 
-from fetch_airnow import BASE, get_period, prepare_period
-from statewide_compare import data_from_episodes, dump, score, sha
-from statewide_labels import extract_reference, site_regions
-from verify_statewide_comparison import verify as verify_fit
+from monitor_selection.data.fetch_airnow import BASE, get_period, prepare_period
+from .statewide_compare import data_from_episodes, dump, score, sha, source_hashes
+from .statewide_labels import extract_reference, site_regions
+from monitor_selection.verification.verify_statewide_comparison import verify as verify_fit
 
 FIT_RUN = Path("runs/statewide_k9_20261126")
 AUDIT = Path("runs/statewide_reference_audit/full_training")
@@ -153,9 +153,15 @@ def run(fit_run, audit, cache, output):
         archived_fit_sha256={"results.csv": sha(fit_run / "results.csv"), "sites.csv": sha(sites_path),
                              "provenance.json": sha(fit_run / "provenance.json"),
                              "solver.json": sha(fit_run / "solver.json")},
-        code_sha256={name: sha(Path(__file__).with_name(name)) for name in
-                     ("statewide_retrospective.py", "verify_statewide_retrospective.py", "fetch_airnow.py",
-                      "statewide_labels.py", "pilot.py", "statewide_compare.py", "verify_statewide_comparison.py")},
+        code_sha256=source_hashes(
+            "statewide/statewide_retrospective.py",
+            "verification/verify_statewide_retrospective.py",
+            "data/fetch_airnow.py",
+            "statewide/statewide_labels.py",
+            "pilot/pilot.py",
+            "statewide/statewide_compare.py",
+            "verification/verify_statewide_comparison.py",
+        ),
     ))
     print(pd.DataFrame(results).to_string(index=False))
     print(pd.DataFrame(regional.values()).to_string(index=False))

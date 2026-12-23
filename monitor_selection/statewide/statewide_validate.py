@@ -10,9 +10,9 @@ import subprocess
 import pandas as pd
 import scipy
 
-from statewide_compare import (ATOL, INPUT_FILES, NoIncumbent, data_from_episodes,
-                               dump, load_data, optimize, score, sha)
-from statewide_labels import WINDOWS, audit_window, extract_reference, load_training, support_audit
+from .statewide_compare import (ATOL, INPUT_FILES, NoIncumbent, data_from_episodes,
+                               dump, load_data, optimize, score, sha, source_hashes)
+from .statewide_labels import WINDOWS, audit_window, extract_reference, load_training, support_audit
 
 PANEL = Path("runs/statewide_feasibility/statewide_training_hourly.csv.gz")
 BUDGET = 9
@@ -178,8 +178,6 @@ def run(panel_path, output, time_limit):
     write_csv(output / "scenario_coverage.csv", scenarios,
               ["fold", "method", "phase", "region", "year", "failed_site", "numerator", "denominator", "coverage"])
     pd.concat(groups, ignore_index=True).to_csv(output / "group_support.csv", index=False)
-    names = ("statewide_validate.py", "verify_statewide_validation.py", "statewide_compare.py",
-             "verify_statewide_comparison.py", "statewide_labels.py", "pilot.py")
     git = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True)
     dump(output / "provenance.json", dict(
         panel=str(panel_path), panel_sha256=sha(panel_path), used_2025=False, k=BUDGET, retention=RETENTION,
@@ -187,7 +185,11 @@ def run(panel_path, output, time_limit):
         pandas=pd.__version__, time_limit_per_phase_seconds=time_limit,
         source="Archived EPA AirNow via USFS AirFire",
         git_base=git.stdout.strip() if git.returncode == 0 else None,
-        code_sha256={name: sha(Path(__file__).with_name(name)) for name in names},
+        code_sha256=source_hashes(
+            "statewide/statewide_validate.py", "verification/verify_statewide_validation.py",
+            "statewide/statewide_compare.py", "verification/verify_statewide_comparison.py",
+            "statewide/statewide_labels.py", "pilot/pilot.py",
+        ),
         label_input_sha256={str(path.relative_to(output)): sha(path)
                             for path in sorted(output.glob("fold_*/*/*.csv")) if path.name in INPUT_FILES},
         empty_group_policy="Blank group coverage. Minimum over nonempty groups, blank if all are empty.",

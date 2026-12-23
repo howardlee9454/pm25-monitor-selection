@@ -6,8 +6,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
-import alerts
-from pilot import episodes
+from monitor_selection.pilot import alerts
+from monitor_selection.pilot.pilot import episodes
 
 
 def panel(values, start="2023-06-01"):

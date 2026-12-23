@@ -5,10 +5,10 @@ import unittest
 
 import pandas as pd
 
-from statewide_compare import data_from_episodes, score
-from statewide_seasonal import fit_networks, label_table, score_schedule
-from statewide_seasonal_inputs import SEASONS, with_season_year
-from verify_statewide_seasonal import direct_schedule
+from monitor_selection.statewide.statewide_compare import data_from_episodes, score
+from monitor_selection.statewide.statewide_seasonal import fit_networks, label_table, score_schedule
+from monitor_selection.statewide.statewide_seasonal_inputs import SEASONS, with_season_year
+from monitor_selection.verification.verify_statewide_seasonal import direct_schedule
 
 
 def label_rows(starts, detectors):

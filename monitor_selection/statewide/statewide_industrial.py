@@ -10,11 +10,11 @@ from zipfile import ZipFile
 import numpy as np
 import pandas as pd
 
-from statewide_compare import ATOL, data_from_episodes, dump, sha
-from statewide_labels import normalize_site
-from statewide_seasonal import (BUDGET, REGIONS, SEASONS, combine_detector_patterns,
+from .statewide_compare import ATOL, data_from_episodes, dump, sha
+from .statewide_labels import normalize_site
+from .statewide_seasonal import (BUDGET, REGIONS, SEASONS, combine_detector_patterns,
                                 expected_groups, label_table, score_schedule)
-from statewide_validate import certified, solve, write_csv
+from .statewide_validate import certified, solve, write_csv
 
 ARCHIVE = Path("runs/statewide_k9_seasonal")
 LOCATIONS = Path("runs/statewide_feasibility/statewide_locations.csv")

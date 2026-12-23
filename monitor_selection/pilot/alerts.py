@@ -20,7 +20,7 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 
-from pilot import episodes
+from .pilot import episodes
 
 QUANTILES = (.90, .95, .975, .99, None)
 EXCESSES = (0., 2., 5., 10.)

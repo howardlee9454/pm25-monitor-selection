@@ -9,11 +9,11 @@ from statistics import median
 
 import pandas as pd
 
-from statewide_compare import ATOL, dump, sha
-from statewide_seasonal import (OBJECTIVES, PERIODS, BUDGET, RETENTION, difference, expected_groups,
+from .statewide_compare import ATOL, dump, sha
+from .statewide_seasonal import (OBJECTIVES, PERIODS, BUDGET, RETENTION, difference, expected_groups,
                                fit_networks, group_audit, label_table, score_schedule)
-from statewide_seasonal_inputs import REGIONS, SEASONS, calendar, frozen_labels, site_regions
-from statewide_validate import certified, write_csv
+from .statewide_seasonal_inputs import REGIONS, SEASONS, calendar, frozen_labels, site_regions
+from .statewide_validate import certified, write_csv
 
 FIRST_YEAR = 2020
 TEST_YEARS = (2023, 2024, 2025)

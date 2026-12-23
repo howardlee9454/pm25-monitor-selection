@@ -11,8 +11,8 @@ Use Python 3.11 or 3.12. Install dependencies with
 repository root without downloading any data:
 
 ```sh
-python pilot.py --panel data/regional_hourly.csv.gz --output runs/pilot
-python pilot.py --panel data/regional_hourly.csv.gz --output runs/sensitivity_2 --excess 2
+python -m monitor_selection.pilot.pilot --panel data/regional_hourly.csv.gz --output runs/pilot
+python -m monitor_selection.pilot.pilot --panel data/regional_hourly.csv.gz --output runs/sensitivity_2 --excess 2
 ```
 
 Use `runs/` for new output. The checked-in `results/` and `sensitivity_2/`

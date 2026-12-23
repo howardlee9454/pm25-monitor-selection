@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from statewide_compare import data_from_episodes, dump, parse_boolean, score
-from verify_statewide_greedy import (BUDGET, METHODS, TOL, archived_rows, cases,
+from .statewide_compare import data_from_episodes, dump, parse_boolean, score
+from monitor_selection.verification.verify_statewide_greedy import (BUDGET, METHODS, TOL, archived_rows, cases,
                                      input_hashes, verify, verified_inputs)
 
 

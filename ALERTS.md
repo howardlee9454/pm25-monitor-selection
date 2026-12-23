@@ -1,8 +1,8 @@
 # Standalone alert experiment
 
-`alerts.py` implements a different operational decision from the coverage pilot:
+`monitor_selection/pilot/alerts.py` implements a different operational decision from the coverage pilot:
 choose existing monitors **and** thresholds for an alert that can run using only
-the selected monitors. `pilot.py`, `results/`, and `sensitivity_2/` remain the
+the selected monitors. `monitor_selection/pilot/pilot.py`, `results/`, and `sensitivity_2/` remain the
 baseline. The alert experiment retains their archived EPA AirNow source, not
 validated EPA AQS data. The intended AQS downloads failed during the pilot.
 
@@ -13,14 +13,14 @@ downloads are needed after dependency installation.
 
 ```sh
 python -m pip install -r requirements.txt
-python -m unittest -v test_alerts
-python alerts.py --panel data/regional_hourly.csv.gz --output runs/alerts_development
+python -m unittest -v tests.test_alerts
+python -m monitor_selection.pilot.alerts --panel data/regional_hourly.csv.gz --output runs/alerts_development
 ```
 
 After freezing the development protocol, the explicit retrospective run is:
 
 ```sh
-python alerts.py --output runs/alerts_retrospective --include-2025
+python -m monitor_selection.pilot.alerts --output runs/alerts_retrospective --include-2025
 ```
 
 This runs development first, saves those results, refits on 2023–2024, and then

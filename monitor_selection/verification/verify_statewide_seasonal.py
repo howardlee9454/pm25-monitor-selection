@@ -7,7 +7,7 @@ import json
 import math
 from pathlib import Path
 
-from verify_statewide_comparison import direct_scores, finite, read_csv, require
+from .verify_statewide_comparison import direct_scores, finite, read_csv, require
 
 SEASONS = ("DJF", "MAM", "JJA", "SON")
 PERIODS = ("annual", *SEASONS)

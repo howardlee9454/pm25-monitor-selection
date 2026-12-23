@@ -3,7 +3,7 @@ import unittest
 
 import pandas as pd
 
-from statewide_industrial import episode_priority, normalize, proximity, sector, weighted_fit
+from monitor_selection.statewide.statewide_industrial import episode_priority, normalize, proximity, sector, weighted_fit
 
 
 def facility(facility_id, state, longitude, tons, naics="331110"):

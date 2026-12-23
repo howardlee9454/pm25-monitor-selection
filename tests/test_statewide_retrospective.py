@@ -5,8 +5,8 @@ import unittest
 
 import pandas as pd
 
-from fetch_airnow import prepare_period
-from statewide_labels import load_training
+from monitor_selection.data.fetch_airnow import prepare_period
+from monitor_selection.statewide.statewide_labels import load_training
 
 
 class ArchiveTests(unittest.TestCase):

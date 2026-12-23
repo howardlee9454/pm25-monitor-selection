@@ -8,8 +8,8 @@ import unittest
 
 import numpy as np
 
-import statewide_compare as compare
-from verify_statewide_comparison import direct_scores, verify
+from monitor_selection.statewide import statewide_compare as compare
+from monitor_selection.verification.verify_statewide_comparison import direct_scores, verify
 
 
 def fixture(seed=42):

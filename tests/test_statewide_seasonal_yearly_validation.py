@@ -5,9 +5,9 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from statewide_compare import Data, Model, NoIncumbent, optimize
-from statewide_seasonal_inputs import SEASONS, calendar
-from statewide_seasonal_yearly_validation import INTENDED, fitting_reference, make_schedule, rotation_summary
+from monitor_selection.statewide.statewide_compare import Data, Model, NoIncumbent, optimize
+from monitor_selection.statewide.statewide_seasonal_inputs import SEASONS, calendar
+from monitor_selection.statewide.statewide_seasonal_yearly_validation import INTENDED, fitting_reference, make_schedule, rotation_summary
 
 
 class YearlyValidationTests(unittest.TestCase):

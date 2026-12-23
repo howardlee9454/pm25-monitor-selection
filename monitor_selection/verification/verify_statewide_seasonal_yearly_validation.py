@@ -10,8 +10,8 @@ from pathlib import Path
 from statistics import median
 import csv
 
-from verify_statewide_comparison import direct_scores, finite, read_csv, require
-from verify_statewide_seasonal import OBJECTIVES, PERIODS, REGIONS, SEASONS, TOL, direct_schedule, keyed, load_labels
+from .verify_statewide_comparison import direct_scores, finite, read_csv, require
+from .verify_statewide_seasonal import OBJECTIVES, PERIODS, REGIONS, SEASONS, TOL, direct_schedule, keyed, load_labels
 
 
 def readings_by_year(path):

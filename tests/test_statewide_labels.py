@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-import statewide_labels as labels
+from monitor_selection.statewide import statewide_labels as labels
 
 
 def fixture():
